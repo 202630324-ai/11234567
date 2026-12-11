@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>대한민국 파스텔 부루마블 확장판</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap');
+
+    :root {
+      --bg-color: #FFF5F8;
+      --card-bg: #FFFFFF;
+      --text-main: #4A3F55;
+      --text-sub: #8A7E96;
+      --p1-color: #FF8FAB;
+      --p2-color: #74C0FC;
+      --mint: #C7F0DB;
+      --yellow: #FFF0A5;
+      --peach: #FFD1B3;
+      --sky: #CBE8FF;
+      --lavender: #E3D0FF;
+      --tour: #FFE0F0;
+      --special: #F4ECF7;
+      --shadow: 0 5px 15px rgba(138, 126, 150, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(160deg, #FFF5F8 0%, #F3F0FF 55%, #EBFBEE 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 8px 6px 20px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* 상단 헤더 */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .title-area {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.08rem;
+      color: #5E4B73;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .record-badge {
+      background: #FFF0F6;
+      color: #D6336C;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 10px;
+    }
+
+    .btn-small {
+      background: #F1F3F5;
+      border: none;
+      color: #5C5470;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-small:active { transform: scale(0.94); }
+
+    /* 플레이어 상태 카드 */
+    .hud {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .player-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 8px 11px;
+      box-shadow: var(--shadow);
+      border: 3px solid transparent;
+      transition: all 0.25s ease;
+    }
+
+    .player-card.p1.active {
+      border-color: var(--p1-color);
+      background: linear-gradient(135deg, #FFFFFF 60%, #FFF0F5 100%);
+    }
+
+    .player-card.p2.active {
+      border-color: var(--p2-color);
+      background: linear-gradient(135deg, #FFFFFF 60%, #EDF6FF 100%);
+    }
+
+    .player-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .player-name {
+      font-family: 'Jua', sans-serif;
+      font-size: 0.96rem;
+    }
+
+    .turn-pill {
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 9px;
+      color: #FFF;
+      opacity: 0;
+    }
+
+    .player-card.p1.active .turn-pill { background: var(--p1-color); opacity: 1; }
+    .player-card.p2.active .turn-pill { background: var(--p2-color); opacity: 1; }
+
+    .player-money {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .player-sub {
+      font-size: 0.68rem;
+      color: var(--text-sub);
+      margin-top: 1px;
+    }
+
+    /* 7x7 부루마블 보드 */
+    .board {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(7, 1fr);
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 4px;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .tile {
+      background: #FFFFFF;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 1px;
+      position: relative;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      border: 2px solid #F3EEF7;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .tile:active { transform: scale(0.95); }
+
+    .tile-header {
+      width: 100%;
+      height: 7px;
+      border-radius: 5px 5px 2px 2px;
+      flex-shrink: 0;
+    }
+
+    .group-mint .tile-header { background: var(--mint); }
+    .group-yellow .tile-header { background: var(--yellow); }
+    .group-peach .tile-header { background: var(--peach); }
+    .group-sky .tile-header { background: var(--sky); }
+    .group-lavender .tile-header { background: var(--lavender); }
+    .group-tour .tile-header { background: var(--tour); }
+    .group-special .tile-header { background: var(--special); }
+
+    .tile.owned-0 {
+      border-color: var(--p1-color);
+      background: #FFF6F9;
+    }
+
+    .tile.owned-1 {
+      border-color: var(--p2-color);
+      background: #F0F8FF;
+    }
+
+    .tile-bldg {
+      font-size: 0.52rem;
+      line-height: 1;
+      letter-spacing: -1px;
+      min-height: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tile-icon {
+      font-size: 0.88rem;
+      line-height: 1;
+    }
+
+    .tile-name {
+      font-family: 'Jua', sans-serif;
+      font-size: 0.62rem;
+      color: var(--text-main);
+      line-height: 1.05;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .tile-price {
+      font-size: 0.5rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      line-height: 1;
+    }
+
+    .festival-badge {
+      position: absolute;
+      top: 8px;
+      left: 1px;
+      font-size: 0.5rem;
+      background: #FFEC99;
+      color: #D9480F;
+      border-radius: 4px;
+      padding: 0 2px;
+      font-weight: 700;
+      z-index: 2;
+    }
+
+    /* 말(토큰) */
+    .tokens {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .token {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.78rem;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      border: 2px solid #FFFFFF;
+      animation: hop 0.28s ease;
+    }
+
+    .token.p1 { background: var(--p1-color); }
+    .token.p2 { background: var(--p2-color); }
+
+    /* 보드 중앙 영역 (5x5) */
+    .board-center {
+      grid-column: 2 / 7;
+      grid-row: 2 / 7;
+      background: linear-gradient(145deg, #FFFDFD 0%, #FFF0F6 100%);
+      border-radius: 16px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      border: 2px dashed #F3C6D6;
+    }
+
+    .center-top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #845EF7;
+      background: #F3F0FF;
+      padding: 3px 8px;
+      border-radius: 10px;
+    }
+
+    .rule-btn {
+      border: none;
+      background: #FFF9DB;
+      color: #B07219;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .center-msg {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #5E4B73;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 8px 10px;
+      border-radius: 13px;
+      width: 100%;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.35;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .dice-area {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .die {
+      width: 50px;
+      height: 50px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 2px solid #F3D9FA;
+      box-shadow: 0 5px 0 #E5DBFF, 0 6px 10px rgba(0, 0, 0, 0.08);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.65rem;
+      color: #6741D9;
+    }
+
+    .die.rolling { animation: shake 0.14s infinite; }
+
+    .roll-btn {
+      width: 92%;
+      padding: 12px 10px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #FF8FAB 0%, #FB6F92 100%);
+      color: #FFFFFF;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.08rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #E0577A, 0 6px 12px rgba(251, 111, 146, 0.35);
+      transition: transform 0.1s;
+    }
+
+    .roll-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #E0577A;
+    }
+
+    .roll-btn:disabled {
+      background: #D3CCE3;
+      box-shadow: 0 4px 0 #B8B0C8;
+      cursor: not-allowed;
+    }
+
+    /* 하단 정보 바 */
+    .info-bar {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 0.74rem;
+      color: var(--text-sub);
+      text-align: center;
+      box-shadow: var(--shadow);
+      line-height: 1.4;
+    }
+
+    /* 모달 팝업 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 63, 85, 0.5);
+      backdrop-filter: blur(3px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.2);
+      animation: popUp 0.22s ease;
+    }
+
+    .modal-icon { font-size: 2.3rem; margin-bottom: 4px; }
+
+    .modal-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.25rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 0.86rem;
+      color: #6B5E78;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+
+    /* 건물 선택 체크박스 리스트 */
+    .build-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .build-option {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-radius: 13px;
+      border: 2px solid #EFEAF5;
+      background: #FAF8FC;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .build-option.selected {
+      border-color: var(--p1-color);
+      background: #FFF0F5;
+    }
+
+    .build-option.locked {
+      opacity: 0.75;
+      cursor: default;
+      background: #F1F3F5;
+      border-color: #E2E6EA;
+    }
+
+    .build-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .build-price {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #D6336C;
+    }
+
+    .total-box {
+      background: #F8F0FC;
+      color: #5F3DC4;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* 칩 그리드 (KTX, 축제, 매각용) */
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      padding: 8px 4px;
+      border-radius: 11px;
+      border: 2px solid #F3EEF7;
+      background: #FFF9FB;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .chip-btn small {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.65rem;
+      color: #D6336C;
+      font-weight: 700;
+    }
+
+    .chip-btn:active {
+      background: #FFE5EC;
+      border-color: var(--p1-color);
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 11px 12px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FF8FAB 0%, #FB6F92 100%);
+      color: #FFF;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      flex: 0.7;
+      padding: 11px 12px;
+      border: none;
+      border-radius: 14px;
+      background: #F1F3F5;
+      color: #5C5470;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.96rem;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      background: #D3CCE3;
+      cursor: not-allowed;
+    }
+
+    @keyframes shake {
+      0% { transform: rotate(-8deg) scale(1.05); }
+      50% { transform: rotate(8deg) scale(0.96); }
+      100% { transform: rotate(-8deg) scale(1.05); }
+    }
+
+    @keyframes hop {
+      0% { transform: translateY(0) scale(0.8); }
+      50% { transform: translateY(-7px) scale(1.12); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popUp { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 상단 헤더 -->
+    <div class="header">
+      <div class="title-area">🇰🇷 대한민국 부루마블+</div>
+      <div class="header-actions">
+        <div class="record-badge" id="recordBadge">🏆 0승 0패</div>
+        <button class="btn-small" onclick="resetGame()">새 게임</button>
+      </div>
+    </div>
+
+    <!-- 플레이어 상태 HUD -->
+    <div class="hud">
+      <div class="player-card p1 active" id="card-p0">
+        <div class="player-top">
+          <div class="player-name">🐰 나</div>
+          <div class="turn-pill">내 차례</div>
+        </div>
+        <div class="player-money" id="money-p0">300만원</div>
+        <div class="player-sub" id="cities-p0">땅 0곳 · 독점 0</div>
+      </div>
+
+      <div class="player-card p2" id="card-p1">
+        <div class="player-top">
+          <div class="player-name">🤖 컴퓨터</div>
+          <div class="turn-pill">생각 중</div>
+        </div>
+        <div class="player-money" id="money-p1">300만원</div>
+        <div class="player-sub" id="cities-p1">땅 0곳 · 독점 0</div>
+      </div>
+    </div>
+
+    <!-- 7x7 게임 보드 (24칸) -->
+    <div class="board" id="board">
+      <div class="board-center">
+        <div class="center-top-bar">
+          <span class="mini-tag" id="turnBadge">1턴 진행 중</span>
+          <button class="rule-btn" onclick="showRules()">📖 게임 규칙</button>
+        </div>
+
+        <div class="center-msg" id="centerMsg">24칸 대한민국 전국 일주!<br>주사위를 굴려 시작해요 🎲</div>
+
+        <div class="dice-area">
+          <div class="die" id="die1">1</div>
+          <div class="die" id="die2">1</div>
+        </div>
+
+        <button class="roll-btn" id="rollBtn" onclick="onRollClick()">🎲 주사위 굴리기!</button>
+      </div>
+    </div>
+
+    <!-- 하단 도시 정보 바 -->
+    <div class="info-bar" id="infoBar">
+      💡 보드의 아무 칸이나 터치하면 가격·건물·통행료 정보를 볼 수 있어요!
+    </div>
+  </div>
+
+  <!-- 공용 팝업 모달 -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <div class="modal-icon" id="modalIcon">🏡</div>
+      <div class="modal-title" id="modalTitle">알림</div>
+      <div class="modal-desc" id="modalDesc">내용</div>
+      <div id="modalExtra"></div>
+      <div class="modal-buttons" id="modalButtons"></div>
+    </div>
+  </div>
+
+  <script>
+    // 7x7 테두리 24칸 보드 (시계 방향)
+    const TILES = [
+      // 하단 (오른쪽 -> 왼쪽)
+      { id: 0,  r: 7, c: 7, name: '출발',     icon: '🚩', type: 'start',    group: 'special' },
+      { id: 1,  r: 7, c: 6, name: '인천',     icon: '🌊', type: 'city',     group: 'mint',     price: 10, toll: 4 },
+      { id: 2,  r: 7, c: 5, name: '춘천',     icon: '🏔️', type: 'city',     group: 'mint',     price: 12, toll: 5 },
+      { id: 3,  r: 7, c: 4, name: '독도',     icon: '🏝️', type: 'tour',     group: 'tour',     price: 22 },
+      { id: 4,  r: 7, c: 3, name: '강릉',     icon: '🏖️', type: 'city',     group: 'mint',     price: 14, toll: 6 },
+      { id: 5,  r: 7, c: 2, name: '황금열쇠', icon: '🔑', type: 'key',      group: 'special' },
+      { id: 6,  r: 7, c: 1, name: '무인도',   icon: '🌴', type: 'island',   group: 'special' },
+
+      // 왼쪽 (아래 -> 위)
+      { id: 7,  r: 6, c: 1, name: '대전',     icon: '🥖', type: 'city',     group: 'yellow',   price: 16, toll: 7 },
+      { id: 8,  r: 5, c: 1, name: '전주',     icon: '🏯', type: 'city',     group: 'yellow',   price: 18, toll: 8 },
+      { id: 9,  r: 4, c: 1, name: '설악산',   icon: '⛰️', type: 'tour',     group: 'tour',     price: 22 },
+      { id: 10, r: 3, c: 1, name: '광주',     icon: '🎨', type: 'city',     group: 'yellow',   price: 20, toll: 9 },
+      { id: 11, r: 2, c: 1, name: '국세청',   icon: '💸', type: 'tax',      group: 'special' },
+      { id: 12, r: 1, c: 1, name: '지역축제', icon: '🎉', type: 'festival', group: 'special' },
+
+      // 상단 (왼쪽 -> 오른쪽)
+      { id: 13, r: 1, c: 2, name: '대구',     icon: '🍎', type: 'city',     group: 'peach',    price: 22, toll: 10 },
+      { id: 14, r: 1, c: 3, name: '경주',     icon: '🏛️', type: 'city',     group: 'peach',    price: 24, toll: 11 },
+      { id: 15, r: 1, c: 4, name: '황금열쇠', icon: '🔑', type: 'key',      group: 'special' },
+      { id: 16, r: 1, c: 5, name: '부산',     icon: '🌉', type: 'city',     group: 'peach',    price: 28, toll: 13 },
+      { id: 17, r: 1, c: 6, name: '여수',     icon: '🐬', type: 'city',     group: 'sky',      price: 30, toll: 14 },
+      { id: 18, r: 1, c: 7, name: 'KTX여행',  icon: '🚄', type: 'ktx',      group: 'special' },
+
+      // 오른쪽 (위 -> 아래)
+      { id: 19, r: 2, c: 7, name: '제주',     icon: '🍊', type: 'city',     group: 'sky',      price: 32, toll: 15 },
+      { id: 20, r: 3, c: 7, name: '수원',     icon: '🌸', type: 'city',     group: 'lavender', price: 34, toll: 16 },
+      { id: 21, r: 4, c: 7, name: '남산타워', icon: '🗼', type: 'tour',     group: 'tour',     price: 26 },
+      { id: 22, r: 5, c: 7, name: '황금열쇠', icon: '🔑', type: 'key',      group: 'special' },
+      { id: 23, r: 6, c: 7, name: '서울',     icon: '👑', type: 'city',     group: 'lavender', price: 40, toll: 20 }
+    ];
+
+    const COLOR_GROUPS = ['mint', 'yellow', 'peach', 'sky', 'lavender'];
+    const RECORD_KEY = 'pastel_korea_bluemarble_plus_v1';
+
+    let players = [];
+    let tileState = [];
+    let festivalTileId = null;
+    let turn = 0;
+    let turnNumber = 1;
+    let isBusy = false;
+    let gameOver = false;
+    let doubleCount = 0;
+    let record = { wins: 0, losses: 0 };
+
+    // 승패 기록 관리
+    function loadRecord() {
+      try {
+        const saved = localStorage.getItem(RECORD_KEY);
+        if (saved) record = JSON.parse(saved);
+      } catch (e) {}
+      document.getElementById('recordBadge').textContent = `🏆 ${record.wins}승 ${record.losses}패`;
+    }
+
+    function saveRecord(isWin) {
+      if (isWin) record.wins++;
+      else record.losses++;
+      try {
+        localStorage.setItem(RECORD_KEY, JSON.stringify(record));
+      } catch (e) {}
+      document.getElementById('recordBadge').textContent = `🏆 ${record.wins}승 ${record.losses}패`;
+    }
+
+    // 게임 초기화
+    function initGame() {
+      players = [
+        { id: 0, name: '나', emoji: '🐰', money: 300, pos: 0, islandTurns: 0, isAI: false },
+        { id: 1, name: '컴퓨터', emoji: '🤖', money: 300, pos: 0, islandTurns: 0, isAI: true }
+      ];
+      tileState = TILES.map(() => ({
+        owner: null,
+        villa: false,
+        building: false,
+        hotel: false,
+        landmark: false
+      }));
+      festivalTileId = null;
+      turn = 0;
+      turnNumber = 1;
+      isBusy = false;
+      gameOver = false;
+      doubleCount = 0;
+
+      buildBoardDOM();
+      updateUI();
+      setCenterMsg('24칸 대한민국 전국 일주!\n주사위를 굴려 시작해요 🎲');
+      closeModal();
+    }
+
+    function resetGame() {
+      if (isBusy && !gameOver) return;
+      initGame();
+    }
+
+    // 보드 타일 DOM 생성
+    function buildBoardDOM() {
+      const board = document.getElementById('board');
+      board.querySelectorAll('.tile').forEach(el => el.remove());
+
+      TILES.forEach(tile => {
+        const el = document.createElement('div');
+        el.className = `tile group-${tile.group}`;
+        el.id = `tile-${tile.id}`;
+        el.style.gridRow = tile.r;
+        el.style.gridColumn = tile.c;
+        el.onclick = () => showTileInfo(tile.id);
+
+        const priceText = (tile.type === 'city' || tile.type === 'tour')
+          ? `${tile.price}만` : getSpecialSubText(tile.type);
+
+        el.innerHTML = `
+          <div class="tile-header"></div>
+          <div class="tile-bldg" id="bldg-${tile.id}"></div>
+          <div class="tile-icon">${tile.icon}</div>
+          <div class="tile-name">${tile.name}</div>
+          <div class="tile-price" id="price-${tile.id}">${priceText}</div>
+          <div class="tokens" id="tokens-${tile.id}"></div>
+        `;
+        board.appendChild(el);
+      });
+    }
+
+    function getSpecialSubText(type) {
+      if (type === 'start') return '+30만';
+      if (type === 'island') return '휴식';
+      if (type === 'key') return '찬스!';
+      if (type === 'festival') return '2배!';
+      if (type === 'ktx') return '이동';
+      if (type === 'tax') return '세금';
+      return '';
+    }
+
+    // 건물 가격 계산
+    function getBldgCosts(tile) {
+      return {
+        land: tile.price,
+        villa: Math.round(tile.price * 0.5),
+        building: Math.round(tile.price * 0.8),
+        hotel: Math.round(tile.price * 1.2),
+        landmark: Math.round(tile.price * 1.5)
+      };
+    }
+
+    // 특정 플레이어의 색깔 독점 여부 확인
+    function hasColorMonopoly(playerId, group) {
+      if (!COLOR_GROUPS.includes(group)) return false;
+      const groupTiles = TILES.filter(t => t.group === group);
+      return groupTiles.every(t => tileState[t.id].owner === playerId);
+    }
+
+    function countMonopolies(playerId) {
+      return COLOR_GROUPS.filter(g => hasColorMonopoly(playerId, g)).length;
+    }
+
+    // 통행료 계산
+    function getToll(tileId) {
+      const tile = TILES[tileId];
+      const st = tileState[tileId];
+      if (st.owner === null) return 0;
+
+      // 관광지 통행료 (보유 개수에 따라 폭증)
+      if (tile.type === 'tour') {
+        const tourCount = TILES.filter(t => t.type === 'tour' && tileState[t.id].owner === st.owner).length;
+        let toll = tourCount === 1 ? 15 : (tourCount === 2 ? 35 : 70);
+        if (festivalTileId === tileId) toll *= 2;
+        return toll;
+      }
+
+      if (tile.type !== 'city') return 0;
+
+      let toll = tile.toll;
+      if (st.landmark) {
+        toll = tile.toll * 6;
+      } else {
+        if (st.villa) toll += Math.round(tile.toll * 0.8);
+        if (st.building) toll += Math.round(tile.toll * 1.4);
+        if (st.hotel) toll += Math.round(tile.toll * 2.2);
+      }
+
+      if (hasColorMonopoly(st.owner, tile.group)) toll *= 2;
+      if (festivalTileId === tileId) toll *= 2;
+      return toll;
+    }
+
+    // 총 투자금 및 매각가/인수가 계산
+    function getTotalInvested(tileId) {
+      const tile = TILES[tileId];
+      const st = tileState[tileId];
+      if (tile.type === 'tour') return tile.price;
+      const c = getBldgCosts(tile);
+      let total = c.land;
+      if (st.villa) total += c.villa;
+      if (st.building) total += c.building;
+      if (st.hotel) total += c.hotel;
+      if (st.landmark) total += c.landmark;
+      return total;
+    }
+
+    function getSellPrice(tileId) {
+      return Math.round(getTotalInvested(tileId) * 0.7);
+    }
+
+    function getTakeoverPrice(tileId) {
+      return Math.round(getTotalInvested(tileId) * 1.3);
+    }
+
+    function getBldgString(st) {
+      if (st.landmark) return '🏰';
+      let s = '';
+      if (st.villa) s += '🏠';
+      if (st.building) s += '🏢';
+      if (st.hotel) s += '🏨';
+      return s;
+    }
+
+    // 하단 타일 상세 정보 표시
+    function showTileInfo(tileId) {
+      const tile = TILES[tileId];
+      const st = tileState[tileId];
+      const bar = document.getElementById('infoBar');
+
+      if (tile.type === 'tour') {
+        if (st.owner === null) {
+          bar.textContent = `✨ 특별 관광지 ${tile.icon}${tile.name} | 구매 ${tile.price}만 | 모을수록 통행료 15→35→70만! (인수불가)`;
+        } else {
+          const owner = players[st.owner];
+          bar.textContent = `✨ ${tile.icon}${tile.name} | 주인: ${owner.emoji}${owner.name} | 현재 통행료: ${getToll(tileId)}만원 (인수불가)`;
+        }
+        return;
+      }
+
+      if (tile.type !== 'city') {
+        const tips = {
+          start: '🚩 출발지: 지나가거나 도착하면 월급 30만원을 받아요!',
+          island: '🌴 무인도: 1턴 쉬어가요. 더블이 나오면 즉시 탈출!',
+          key: '🔑 황금열쇠: 복권, KTX, 세금 등 깜짝 이벤트 카드 8종!',
+          tax: '💸 국세청: 보유한 땅 1곳당 세금 5만원을 내요 (최소 10만~최대 35만).',
+          festival: '🎉 지역축제: 내 땅 중 원하는 1곳을 골라 통행료 2배로 만들어요!',
+          ktx: '🚄 KTX 여행: 보드 위의 원하는 칸으로 한 번에 날아가요!'
+        };
+        bar.textContent = tips[tile.type];
+        return;
+      }
+
+      if (st.owner === null) {
+        const c = getBldgCosts(tile);
+        bar.textContent = `${tile.icon}${tile.name} | 땅 ${c.land}만 · 별장 ${c.villa}만 · 빌딩 ${c.building}만 · 호텔 ${c.hotel}만 | 기본 통행료 ${tile.toll}만`;
+      } else {
+        const owner = players[st.owner];
+        const bldgs = getBldgString(st) || '땅만 보유';
+        const mono = hasColorMonopoly(st.owner, tile.group) ? ' [🎨독점x2]' : '';
+        const fest = festivalTileId === tileId ? ' [🎉축제x2]' : '';
+        bar.textContent = `${tile.icon}${tile.name} | ${owner.emoji}${owner.name} (${bldgs}) | 통행료 ${getToll(tileId)}만${mono}${fest}`;
+      }
+    }
+
+    // 게임 규칙 팝업
+    function showRules() {
+      openModal({
+        icon: '📖',
+        title: '대한민국 부루마블+ 규칙',
+        desc:
+          `1. 🚩 출발지 통과 시 월급 +30만원!\n` +
+          `2. 🏗️ 빈 땅에서 🏠별장·🏢빌딩·🏨호텔을 원하는 만큼 한 번에 지을 수 있어요!\n` +
+          `3. 🏰 3개 건물을 다 지은 내 땅에 다시 오면 인수 불가능한 랜드마크 건설!\n` +
+          `4. 🎨 같은 색깔 땅을 다 모으면 통행료 2배!\n` +
+          `5. ✨ 관광지(독도·설악산·남산타워)는 모을수록 통행료가 15→35→70만원!\n` +
+          `6. 🚨 돈이 부족해도 내 땅을 팔아 파산을 막을 수 있어요!`,
+        buttons: [{ text: '알겠어요! 😊', primary: true, onClick: closeModal }]
+      });
+    }
+
+    // 화면 전체 업데이트
+    function updateUI() {
+      document.getElementById('turnBadge').textContent = `${turnNumber}턴 진행 중`;
+
+      players.forEach((p, idx) => {
+        const moneyEl = document.getElementById(`money-p${idx}`);
+        moneyEl.textContent = `${p.money}만원`;
+        moneyEl.style.color = p.money < 0 ? '#E03131' : 'var(--text-main)';
+
+        const ownedCount = tileState.filter(s => s.owner === idx).length;
+        const monoCount = countMonopolies(idx);
+        const islandTxt = p.islandTurns > 0 ? ' · 🌴무인도' : '';
+        document.getElementById(`cities-p${idx}`).textContent = `땅 ${ownedCount}곳 · 독점 ${monoCount}${islandTxt}`;
+
+        document.getElementById(`card-p${idx}`).classList.toggle('active', turn === idx && !gameOver);
+      });
+
+      TILES.forEach(tile => {
+        const el = document.getElementById(`tile-${tile.id}`);
+        const st = tileState[tile.id];
+        el.classList.remove('owned-0', 'owned-1');
+        if (st.owner !== null) el.classList.add(`owned-${st.owner}`);
+
+        document.getElementById(`bldg-${tile.id}`).textContent = getBldgString(st);
+
+        const oldFest = el.querySelector('.festival-badge');
+        if (oldFest) oldFest.remove();
+        if (festivalTileId === tile.id) {
+          const badge = document.createElement('div');
+          badge.className = 'festival-badge';
+          badge.textContent = 'x2';
+          el.appendChild(badge);
+        }
+
+        if (tile.type === 'city' || tile.type === 'tour') {
+          document.getElementById(`price-${tile.id}`).textContent =
+            st.owner === null ? `${tile.price}만` : `${getToll(tile.id)}만`;
+        }
+
+        const tokensEl = document.getElementById(`tokens-${tile.id}`);
+        tokensEl.innerHTML = '';
+        players.forEach(p => {
+          if (p.pos === tile.id) {
+            const tk = document.createElement('div');
+            tk.className = `token p${p.id + 1}`;
+            tk.textContent = p.emoji;
+            tokensEl.appendChild(tk);
+          }
+        });
+      });
+
+      const rollBtn = document.getElementById('rollBtn');
+      rollBtn.disabled = isBusy || gameOver || turn !== 0;
+      if (gameOver) {
+        rollBtn.textContent = '🎉 게임 종료!';
+      } else if (turn === 1) {
+        rollBtn.textContent = '🤖 컴퓨터 차례...';
+      } else {
+        rollBtn.textContent = players[0].islandTurns > 0 ? '🌴 탈출 주사위 굴리기!' : '🎲 주사위 굴리기!';
+      }
+    }
+
+    function setCenterMsg(msg) {
+      document.getElementById('centerMsg').innerHTML = msg.replace(/\n/g, '<br>');
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function onRollClick() {
+      if (isBusy || gameOver || turn !== 0) return;
+      executeTurn();
+    }
+
+    // 턴 실행
+    async function executeTurn() {
+      isBusy = true;
+      updateUI();
+
+      const p = players[turn];
+      setCenterMsg(`${p.emoji} ${p.name}님이 주사위를 굴려요!`);
+
+      const die1El = document.getElementById('die1');
+      const die2El = document.getElementById('die2');
+      die1El.classList.add('rolling');
+      die2El.classList.add('rolling');
+
+      for (let i = 0; i < 8; i++) {
+        die1El.textContent = Math.floor(Math.random() * 6) + 1;
+        die2El.textContent = Math.floor(Math.random() * 6) + 1;
+        await sleep(55);
+      }
+
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      die1El.classList.remove('rolling');
+      die2El.classList.remove('rolling');
+      die1El.textContent = d1;
+      die2El.textContent = d2;
+
+      const isDouble = (d1 === d2);
+      const steps = d1 + d2;
+
+      // 무인도 처리
+      if (p.islandTurns > 0) {
+        if (isDouble) {
+          p.islandTurns = 0;
+          setCenterMsg(`✨ 더블(${d1}, ${d2})! 무인도 탈출!\n${steps}칸 이동해요!`);
+          await sleep(650);
+          await movePlayerSteps(p, steps);
+          await handleLanding(p, false);
+        } else {
+          p.islandTurns--;
+          setCenterMsg(`🌴 무인도에서 휴식 중...\n(${d1}, ${d2}) 다음 턴에 출발해요!`);
+          await sleep(1000);
+          finishTurn(false);
+        }
+        return;
+      }
+
+      const doubleMsg = isDouble ? ' ✨더블!' : '';
+      setCenterMsg(`${p.emoji} ${d1} + ${d2} = ${steps}칸 이동!${doubleMsg}`);
+      await sleep(400);
+
+      await movePlayerSteps(p, steps);
+      await handleLanding(p, isDouble);
+    }
+
+    // 말 이동
+    async function movePlayerSteps(p, steps) {
+      for (let i = 0; i < steps; i++) {
+        p.pos = (p.pos + 1) % TILES.length;
+        if (p.pos === 0) {
+          p.money += 30;
+          setCenterMsg(`🚩 출발지 통과! ${p.emoji} 월급 +30만원!`);
+        }
+        updateUI();
+        await sleep(145);
+      }
+    }
+
+    // 파산 위기 방어 (빚 갚기 매각 시스템)
+    async function handleDebtIfNeeded(p) {
+      if (p.money >= 0) return true;
+
+      // AI 자동 매각
+      if (p.isAI) {
+        while (p.money < 0) {
+          const myTiles = TILES.filter(t => tileState[t.id].owner === p.id);
+          if (myTiles.length === 0) break;
+          myTiles.sort((a, b) => getSellPrice(a.id) - getSellPrice(b.id));
+          const sellTile = myTiles[0];
+          const refund = getSellPrice(sellTile.id);
+          p.money += refund;
+          resetTileState(sellTile.id);
+          setCenterMsg(`🤖 컴퓨터가 빚을 갚기 위해\n${sellTile.name}을(를) 매각했어요! (+${refund}만)`);
+          updateUI();
+          await sleep(950);
+        }
+        if (p.money < 0) {
+          triggerBankruptcy(p);
+          return false;
+        }
+        return true;
+      }
+
+      // 플레이어 매각 모달
+      return new Promise(resolve => {
+        function showSellModal() {
+          const myTiles = TILES.filter(t => tileState[t.id].owner === p.id);
+          if (p.money >= 0) {
+            closeModal();
+            resolve(true);
+            return;
+          }
+          if (myTiles.length === 0) {
+            closeModal();
+            triggerBankruptcy(p);
+            resolve(false);
+            return;
+          }
+
+          const grid = document.createElement('div');
+          grid.className = 'chip-grid';
+          myTiles.forEach(t => {
+            const refund = getSellPrice(t.id);
+            const btn = document.createElement('button');
+            btn.className = 'chip-btn';
+            btn.innerHTML = `<span>${t.icon} ${t.name}</span><small>+${refund}만원</small>`;
+            btn.onclick = () => {
+              p.money += refund;
+              resetTileState(t.id);
+              setCenterMsg(`🐰 ${t.name} 매각 완료! (+${refund}만원)`);
+              updateUI();
+              showSellModal();
+            };
+            grid.appendChild(btn);
+          });
+
+          openModal({
+            icon: '🚨',
+            title: '파산 위기! 땅을 팔아주세요',
+            desc: `현재 잔액이 ${p.money}만원이에요!\n보유한 땅을 팔아 0원 이상으로 만들면\n게임을 계속할 수 있어요!`,
+            extraNode: grid,
+            buttons: [
+              {
+                text: '🏳️ 파산 선언하기',
+                primary: false,
+                onClick: () => {
+                  closeModal();
+                  triggerBankruptcy(p);
+                  resolve(false);
+                }
+              }
+            ]
+          });
+        }
+        showSellModal();
+      });
+    }
+
+    function resetTileState(tileId) {
+      tileState[tileId] = { owner: null, villa: false, building: false, hotel: false, landmark: false };
+      if (festivalTileId === tileId) festivalTileId = null;
+    }
+
+    function triggerBankruptcy(loser) {
+      gameOver = true;
+      isBusy = false;
+      const playerWon = (loser.id === 1);
+      saveRecord(playerWon);
+      updateUI();
+
+      openModal({
+        icon: playerWon ? '🏆' : '😢',
+        title: playerWon ? '축하해요! 대승리!' : '아쉬워요! 컴퓨터 승리!',
+        desc: playerWon
+          ? `컴퓨터가 모든 자금을 잃고 파산했어요!\n대한민국 최고의 부루마블 마스터예요! 🎉`
+          : `여행 자금이 모두 떨어져 파산했어요!\n다시 도전해서 컴퓨터를 이겨볼까요? 💪`,
+        buttons: [
+          { text: '🎲 새 게임 시작하기', primary: true, onClick: () => initGame() }
+        ]
+      });
+    }
+
+    // 도착 이벤트 처리
+    async function handleLanding(p, isDouble) {
+      if (gameOver) return;
+      const tile = TILES[p.pos];
+      const st = tileState[p.pos];
+
+      // 1. 출발
+      if (tile.type === 'start') {
+        setCenterMsg(`🚩 출발지 도착! 여행이 순조로워요!`);
+        await sleep(750);
+        finishTurn(isDouble);
+        return;
+      }
+
+      // 2. 무인도
+      if (tile.type === 'island') {
+        p.islandTurns = 1;
+        setCenterMsg(`🌴 ${p.emoji} 무인도에 갇혔어요!\n다음 턴에 더블이 나오면 즉시 탈출!`);
+        updateUI();
+        await sleep(950);
+        finishTurn(false);
+        return;
+      }
+
+      // 3. 국세청
+      if (tile.type === 'tax') {
+        const owned = tileState.filter(s => s.owner === p.id).length;
+        const tax = Math.min(35, Math.max(10, owned * 5));
+        p.money -= tax;
+        setCenterMsg(`💸 국세청 도착!\n보유 땅 세금 ${tax}만원을 냈어요!`);
+        updateUI();
+        await sleep(950);
+        const ok = await handleDebtIfNeeded(p);
+        if (ok) finishTurn(isDouble);
+        return;
+      }
+
+      // 4. 지역축제
+      if (tile.type === 'festival') {
+        await handleFestival(p, isDouble);
+        return;
+      }
+
+      // 5. 황금열쇠
+      if (tile.type === 'key') {
+        await handleGoldenKey(p, isDouble);
+        return;
+      }
+
+      // 6. KTX 여행
+      if (tile.type === 'ktx') {
+        await handleKTX(p, isDouble);
+        return;
+      }
+
+      // 7. 특별 관광지 (독도, 설악산, 남산타워)
+      if (tile.type === 'tour') {
+        if (st.owner === null) {
+          if (p.isAI) {
+            if (p.money >= tile.price + 30) {
+              p.money -= tile.price;
+              st.owner = p.id;
+              setCenterMsg(`🤖 컴퓨터가 특별 관광지 ${tile.name}을(를) 구매했어요!`);
+              updateUI();
+            } else {
+              setCenterMsg(`🤖 컴퓨터가 ${tile.name} 구매를 패스했어요.`);
+            }
+            await sleep(900);
+            finishTurn(isDouble);
+          } else {
+            const canBuy = p.money >= tile.price;
+            openModal({
+              icon: tile.icon,
+              title: `✨ 특별 관광지 ${tile.name}!`,
+              desc: `관광지는 상대가 뺏어갈 수 없어요!\n많이 모을수록 통행료가 폭증해요!\n(1곳 15만 → 2곳 35만 → 3곳 70만)\n\n구매 가격: ${tile.price}만원`,
+              buttons: [
+                {
+                  text: canBuy ? `구매하기 (${tile.price}만)` : '돈 부족',
+                  primary: true,
+                  disabled: !canBuy,
+                  onClick: () => {
+                    p.money -= tile.price;
+                    st.owner = p.id;
+                    setCenterMsg(`🐰 특별 관광지 ${tile.name}을(를) 손에 넣었어요!`);
+                    updateUI();
+                    closeModal();
+                    finishTurn(isDouble);
+                  }
+                },
+                { text: '패스', primary: false, onClick: () => { closeModal(); finishTurn(isDouble); } }
+              ]
+            });
+          }
+          return;
+        }
+
+        if (st.owner === p.id) {
+          setCenterMsg(`✨ 내 관광지 ${tile.name}에서 힐링 중!`);
+          await sleep(800);
+          finishTurn(isDouble);
+          return;
+        }
+
+        // 상대 관광지 통행료 (인수 불가)
+        const opponent = players[st.owner];
+        const toll = getToll(tile.id);
+        p.money -= toll;
+        opponent.money += toll;
+        setCenterMsg(`💸 ${p.emoji} ${tile.name} 관광지 통행료 ${toll}만원 지불!`);
+        updateUI();
+        await sleep(950);
+        const ok = await handleDebtIfNeeded(p);
+        if (ok) finishTurn(isDouble);
+        return;
+      }
+
+      // 8. 일반 도시 칸
+      if (tile.type === 'city') {
+        // 8-1. 빈 땅 구매 + 건물 자유 선택 건설
+        if (st.owner === null) {
+          if (p.isAI) {
+            aiBuyCity(p, tile, st);
+            updateUI();
+            await sleep(950);
+            finishTurn(isDouble);
+          } else {
+            openBuildModal(p, tile, st, true, () => finishTurn(isDouble));
+          }
+          return;
+        }
+
+        // 8-2. 내 땅 (추가 건설 또는 랜드마크)
+        if (st.owner === p.id) {
+          if (st.landmark) {
+            setCenterMsg(`🏰 ${tile.name}은(는) 이미 빛나는 랜드마크예요!`);
+            await sleep(850);
+            finishTurn(isDouble);
+            return;
+          }
+
+          if (p.isAI) {
+            aiUpgradeCity(p, tile, st);
+            updateUI();
+            await sleep(950);
+            finishTurn(isDouble);
+          } else {
+            openBuildModal(p, tile, st, false, () => finishTurn(isDouble));
+          }
+          return;
+        }
+
+        // 8-3. 상대방 땅 (통행료 + 인수)
+        const opponent = players[st.owner];
+        const toll = getToll(tile.id);
+        p.money -= toll;
+        opponent.money += toll;
+        setCenterMsg(`💸 ${p.emoji} ${tile.name} 통행료 ${toll}만원 지불!`);
+        updateUI();
+        await sleep(950);
+
+        const ok = await handleDebtIfNeeded(p);
+        if (!ok) return;
+
+        // 랜드마크가 아니면 인수 가능
+        const takeoverCost = getTakeoverPrice(tile.id);
+        if (!st.landmark && p.money >= takeoverCost) {
+          if (p.isAI) {
+            if (p.money >= takeoverCost + 60) {
+              p.money -= takeoverCost;
+              opponent.money += takeoverCost;
+              st.owner = p.id;
+              setCenterMsg(`🤖 컴퓨터가 ${tile.name}을(를) 인수했어요! (${takeoverCost}만)`);
+              updateUI();
+              await sleep(950);
+            }
+            finishTurn(isDouble);
+          } else {
+            const canLandmarkNow = (st.villa && st.building && st.hotel);
+            openModal({
+              icon: '🤝',
+              title: `${tile.name} 인수 찬스!`,
+              desc: `통행료 ${toll}만원을 냈어요.\n${takeoverCost}만원을 내고 이 도시를 뺏어올까요?` +
+                    (canLandmarkNow ? `\n✨ 인수 후 바로 랜드마크를 지을 수 있어요!` : ''),
+              buttons: [
+                {
+                  text: `인수하기 (${takeoverCost}만)`,
+                  primary: true,
+                  onClick: () => {
+                    p.money -= takeoverCost;
+                    opponent.money += takeoverCost;
+                    st.owner = p.id;
+                    setCenterMsg(`🐰 ${tile.name}을(를) 멋지게 인수했어요!`);
+                    updateUI();
+                    closeModal();
+                    if (canLandmarkNow) {
+                      openBuildModal(p, tile, st, false, () => finishTurn(isDouble));
+                    } else {
+                      finishTurn(isDouble);
+                    }
+                  }
+                },
+                { text: '패스', primary: false, onClick: () => { closeModal(); finishTurn(isDouble); } }
+              ]
+            });
+          }
+          return;
+        }
+
+        finishTurn(isDouble);
+      }
+    }
+
+    // 플레이어용 자유 건물 선택 모달 (빈 땅 구매 & 내 땅 업그레이드 공용)
+    function openBuildModal(p, tile, st, isNewBuy, onDone) {
+      const costs = getBldgCosts(tile);
+      const canLandmark = !isNewBuy && st.villa && st.building && st.hotel && !st.landmark;
+
+      // 랜드마크 건설 전용 화면
+      if (canLandmark) {
+        const canAfford = p.money >= costs.landmark;
+        openModal({
+          icon: '🏰',
+          title: `${tile.name} 랜드마크 건설!`,
+          desc: `별장·빌딩·호텔이 모두 완성되었어요!\n랜드마크를 세우면 통행료가 엄청나게 오르고\n상대방이 절대 인수할 수 없어요!\n\n건설 비용: ${costs.landmark}만원`,
+          buttons: [
+            {
+              text: canAfford ? `🏰 랜드마크 짓기 (${costs.landmark}만)` : '돈이 부족해요',
+              primary: true,
+              disabled: !canAfford,
+              onClick: () => {
+                p.money -= costs.landmark;
+                st.landmark = true;
+                setCenterMsg(`🏰 ${tile.name}에 최강 랜드마크 완성!`);
+                updateUI();
+                closeModal();
+                onDone();
+              }
+            },
+            { text: '다음에', primary: false, onClick: () => { closeModal(); onDone(); } }
+          ]
+        });
+        return;
+      }
+
+      // 땅 + 별장/빌딩/호텔 다중 선택 화면
+      const sel = {
+        land: isNewBuy,
+        villa: false,
+        building: false,
+        hotel: false
+      };
+
+      const wrapper = document.createElement('div');
+      const listEl = document.createElement('div');
+      listEl.className = 'build-list';
+
+      const totalBox = document.createElement('div');
+      totalBox.className = 'total-box';
+
+      wrapper.appendChild(listEl);
+      wrapper.appendChild(totalBox);
+
+      const items = [
+        { key: 'land', icon: '🚩', name: '땅 구매 (필수)', price: costs.land, owned: !isNewBuy, required: isNewBuy },
+        { key: 'villa', icon: '🏠', name: '별장 짓기', price: costs.villa, owned: st.villa },
+        { key: 'building', icon: '🏢', name: '빌딩 짓기', price: costs.building, owned: st.building },
+        { key: 'hotel', icon: '🏨', name: '호텔 짓기', price: costs.hotel, owned: st.hotel }
+      ];
+
+      let confirmBtn = null;
+
+      function calcTotal() {
+        let sum = 0;
+        if (sel.land) sum += costs.land;
+        if (sel.villa) sum += costs.villa;
+        if (sel.building) sum += costs.building;
+        if (sel.hotel) sum += costs.hotel;
+        return sum;
+      }
+
+      function renderOptions() {
+        listEl.innerHTML = '';
+        items.forEach(item => {
+          const row = document.createElement('div');
+          const isSelected = sel[item.key];
+          row.className = 'build-option' + (item.owned || item.required ? ' locked' : '') + (isSelected ? ' selected' : '');
+
+          let checkIcon = '⬜';
+          if (item.owned) checkIcon = '✅';
+          else if (isSelected) checkIcon = '☑️';
+
+          row.innerHTML = `
+            <div class="build-left"><span>${checkIcon}</span><span>${item.icon} ${item.name}</span></div>
+            <div class="build-price">${item.owned ? '보유 중' : item.price + '만원'}</div>
+          `;
+
+          if (!item.owned && !item.required) {
+            row.onclick = () => {
+              sel[item.key] = !sel[item.key];
+              renderOptions();
+            };
+          }
+          listEl.appendChild(row);
+        });
+
+        const total = calcTotal();
+        totalBox.innerHTML = `<span>총 비용 (보유: ${p.money}만)</span><span>${total}만원</span>`;
+
+        if (confirmBtn) {
+          const hasAction = isNewBuy ? true : (sel.villa || sel.building || sel.hotel);
+          const canPay = total <= p.money && hasAction;
+          confirmBtn.disabled = !canPay;
+          if (total > p.money) confirmBtn.textContent = '돈이 부족해요';
+          else if (!hasAction) confirmBtn.textContent = '건물을 골라주세요';
+          else confirmBtn.textContent = `${isNewBuy ? '구매 & 건설' : '건설하기'} (${total}만)`;
+        }
+      }
+
+      openModal({
+        icon: tile.icon,
+        title: isNewBuy ? `${tile.name} 땅 & 건물 구매` : `${tile.name} 추가 건설`,
+        desc: isNewBuy
+          ? `원하는 건물을 체크해서 한 번에 지어보세요!\n(같은 색깔 구역을 다 모으면 통행료 2배!)`
+          : `내 땅에 건물을 더 올려 통행료를 높여보세요!`,
+        extraNode: wrapper,
+        buttons: [
+          {
+            text: '건설하기',
+            primary: true,
+            onClick: () => {
+              const total = calcTotal();
+              if (total > p.money) return;
+              p.money -= total;
+              st.owner = p.id;
+              if (sel.villa) st.villa = true;
+              if (sel.building) st.building = true;
+              if (sel.hotel) st.hotel = true;
+
+              const monoBonus = hasColorMonopoly(p.id, tile.group) ? '\n🎨 색깔 독점 완성! 통행료 2배!' : '';
+              setCenterMsg(`🐰 ${tile.name} 건설 완료! (-${total}만)${monoBonus}`);
+              updateUI();
+              closeModal();
+              onDone();
+            }
+          },
+          { text: '패스', primary: false, onClick: () => { closeModal(); onDone(); } }
+        ]
+      });
+
+      confirmBtn = document.querySelector('#modalButtons .btn-primary');
+      renderOptions();
+    }
+
+    // AI 구매 로직
+    function aiBuyCity(p, tile, st) {
+      const c = getBldgCosts(tile);
+      if (p.money < c.land + 25) {
+        setCenterMsg(`🤖 컴퓨터가 ${tile.name} 구매를 패스했어요.`);
+        return;
+      }
+      let spent = c.land;
+      st.owner = p.id;
+
+      // 여유 자금에 따라 건물도 함께 건설
+      if (p.money - spent >= c.villa + 50) { st.villa = true; spent += c.villa; }
+      if (p.money - spent >= c.building + 70) { st.building = true; spent += c.building; }
+      if (p.money - spent >= c.hotel + 100) { st.hotel = true; spent += c.hotel; }
+
+      p.money -= spent;
+      setCenterMsg(`🤖 컴퓨터가 ${tile.name} 구매 & 건설! (-${spent}만)`);
+    }
+
+    // AI 업그레이드 로직
+    function aiUpgradeCity(p, tile, st) {
+      const c = getBldgCosts(tile);
+      if (st.villa && st.building && st.hotel && !st.landmark) {
+        if (p.money >= c.landmark + 40) {
+          p.money -= c.landmark;
+          st.landmark = true;
+          setCenterMsg(`🤖 컴퓨터가 ${tile.name}에 🏰랜드마크를 세웠어요!`);
+          return;
+        }
+      }
+      let spent = 0;
+      if (!st.villa && p.money - spent >= c.villa + 40) { st.villa = true; spent += c.villa; }
+      if (!st.building && p.money - spent >= c.building + 60) { st.building = true; spent += c.building; }
+      if (!st.hotel && p.money - spent >= c.hotel + 80) { st.hotel = true; spent += c.hotel; }
+
+      if (spent > 0) {
+        p.money -= spent;
+        setCenterMsg(`🤖 컴퓨터가 ${tile.name}에 건물을 추가했어요! (-${spent}만)`);
+      } else {
+        setCenterMsg(`🤖 컴퓨터가 ${tile.name}에서 잠시 쉬어가요.`);
+      }
+    }
+
+    // 지역축제 이벤트
+    async function handleFestival(p, isDouble) {
+      const myTiles = TILES.filter(t => (t.type === 'city' || t.type === 'tour') && tileState[t.id].owner === p.id);
+      if (myTiles.length === 0) {
+        p.money += 20;
+        setCenterMsg(`🎉 축제 지원금 +20만원을 받았어요!`);
+        updateUI();
+        await sleep(950);
+        finishTurn(isDouble);
+        return;
+      }
+
+      if (p.isAI) {
+        myTiles.sort((a, b) => getToll(b.id) - getToll(a.id));
+        festivalTileId = myTiles[0].id;
+        setCenterMsg(`🎉 컴퓨터가 ${myTiles[0].name}에서 축제 개최!\n통행료가 2배가 되었어요!`);
+        updateUI();
+        await sleep(1000);
+        finishTurn(isDouble);
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'chip-grid';
+      myTiles.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'chip-btn';
+        btn.innerHTML = `<span>${t.icon} ${t.name}</span><small>통행 ${getToll(t.id)}만</small>`;
+        btn.onclick = () => {
+          festivalTileId = t.id;
+          setCenterMsg(`🎉 ${t.name}에서 지역축제 개최!\n통행료가 2배가 되었어요!`);
+          updateUI();
+          closeModal();
+          finishTurn(isDouble);
+        };
+        grid.appendChild(btn);
+      });
+
+      openModal({
+        icon: '🎉',
+        title: '어디서 축제를 열까요?',
+        desc: '선택한 내 땅의 통행료가 2배가 돼요!',
+        extraNode: grid,
+        buttons: []
+      });
+    }
+
+    // 황금열쇠 8종 이벤트
+    async function handleGoldenKey(p, isDouble) {
+      const opponent = players[1 - p.id];
+      const cards = [
+        {
+          icon: '🎉', title: '로또 2등 당첨!', desc: '대박 행운! 보너스 40만원을 받았어요!',
+          run: async () => { p.money += 40; }
+        },
+        {
+          icon: '🍜', title: '전국 맛집 유튜버!', desc: '영상이 떡상했어요! 수익 25만원 획득!',
+          run: async () => { p.money += 25; }
+        },
+        {
+          icon: '🎁', title: '상대방에게 용돈 받기!', desc: '상대방에게 여행 경비 20만원을 받아왔어요!',
+          run: async () => { opponent.money -= 20; p.money += 20; }
+        },
+        {
+          icon: '🚩', title: '출발지로 순간이동!', desc: '출발지로 이동하며 월급 30만원을 받아요!',
+          run: async () => { p.pos = 0; p.money += 30; }
+        },
+        {
+          icon: '🚄', title: 'KTX 무료 탑승권!', desc: '바로 KTX 여행 칸으로 이동해요!',
+          run: async () => { p.pos = 18; },
+          triggerKTX: true
+        },
+        {
+          icon: '🔧', title: '건물 안전 점검비!', desc: '보유한 땅 1곳당 수리비 5만원 지출! (최소 10만)',
+          run: async () => {
+            const cnt = tileState.filter(s => s.owner === p.id).length;
+            p.money -= Math.max(10, cnt * 5);
+          }
+        },
+        {
+          icon: '🛍️', title: '면세점 폭풍 쇼핑!', desc: '기념품을 너무 많이 샀어요... 25만원 지출!',
+          run: async () => { p.money -= 25; }
+        },
+        {
+          icon: '🌴', title: '무인도 강제 휴가!', desc: '앗! 배가 길을 잃어 무인도로 이동해요!',
+          run: async () => { p.pos = 6; p.islandTurns = 1; },
+          noDouble: true
+        }
+      ];
+
+      const card = cards[Math.floor(Math.random() * cards.length)];
+
+      async function afterCard() {
+        await card.run();
+        updateUI();
+        const ok1 = await handleDebtIfNeeded(p);
+        if (!ok1) return;
+        const ok2 = await handleDebtIfNeeded(opponent);
+        if (!ok2) return;
+
+        if (card.triggerKTX) {
+          await handleKTX(p, isDouble);
+          return;
+        }
+        finishTurn(card.noDouble ? false : isDouble);
+      }
+
+      if (p.isAI) {
+        setCenterMsg(`🔑 컴퓨터 황금열쇠!\n${card.title}`);
+        await sleep(1050);
+        await afterCard();
+      } else {
+        openModal({
+          icon: card.icon,
+          title: `🔑 ${card.title}`,
+          desc: card.desc,
+          buttons: [
+            {
+              text: '확인',
+              primary: true,
+              onClick: async () => {
+                closeModal();
+                setCenterMsg(`🔑 ${card.title}`);
+                await afterCard();
+              }
+            }
+          ]
+        });
+      }
+    }
+
+    // KTX 여행
+    async function handleKTX(p, isDouble) {
+      if (p.isAI) {
+        const empty = TILES.filter(t => (t.type === 'city' || t.type === 'tour') && tileState[t.id].owner === null && p.money >= t.price + 20);
+        let targetId = 0;
+        if (empty.length > 0) {
+          empty.sort((a, b) => b.price - a.price);
+          targetId = empty[0].id;
+        } else {
+          const myUp = TILES.filter(t => t.type === 'city' && tileState[t.id].owner === p.id && !tileState[t.id].landmark);
+          if (myUp.length > 0) targetId = myUp[0].id;
+        }
+        setCenterMsg(`🚄 컴퓨터가 KTX로 ${TILES[targetId].name}(으)로 이동해요!`);
+        await sleep(850);
+        const steps = (targetId - p.pos + TILES.length) % TILES.length;
+        await movePlayerSteps(p, steps);
+        await handleLanding(p, isDouble);
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'chip-grid';
+      TILES.forEach(t => {
+        if (t.id === 18) return;
+        const btn = document.createElement('button');
+        btn.className = 'chip-btn';
+        btn.innerHTML = `<span>${t.icon} ${t.name}</span>`;
+        btn.onclick = async () => {
+          closeModal();
+          setCenterMsg(`🚄 KTX 출발! ${t.name}(으)로 날아가요!`);
+          const steps = (t.id - p.pos + TILES.length) % TILES.length;
+          await movePlayerSteps(p, steps);
+          await handleLanding(p, isDouble);
+        };
+        grid.appendChild(btn);
+      });
+
+      openModal({
+        icon: '🚄',
+        title: 'KTX 전국 일주!',
+        desc: '어디로 떠나고 싶나요?\n원하는 칸을 누르면 바로 이동해요!',
+        extraNode: grid,
+        buttons: []
+      });
+    }
+
+    // 턴 종료
+    function finishTurn(isDouble) {
+      if (gameOver) return;
+
+      if (isDouble && doubleCount < 2) {
+        doubleCount++;
+        const p = players[turn];
+        setCenterMsg(`✨ 더블 보너스! ${p.emoji} 한 번 더 굴려요!`);
+        if (p.isAI) {
+          setTimeout(() => executeTurn(), 850);
+        } else {
+          isBusy = false;
+          updateUI();
+        }
+        return;
+      }
+
+      doubleCount = 0;
+      turn = 1 - turn;
+      if (turn === 0) turnNumber++;
+      updateUI();
+
+      if (players[turn].isAI) {
+        isBusy = true;
+        updateUI();
+        setTimeout(() => executeTurn(), 800);
+      } else {
+        isBusy = false;
+        updateUI();
+        setCenterMsg('🐰 내 차례예요!\n주사위를 굴려주세요 🎲');
+      }
+    }
+
+    // 공용 모달 제어
+    function openModal({ icon, title, desc, extraNode, buttons }) {
+      document.getElementById('modalIcon').textContent = icon || '✨';
+      document.getElementById('modalTitle').textContent = title || '';
+      document.getElementById('modalDesc').textContent = desc || '';
+
+      const extraEl = document.getElementById('modalExtra');
+      extraEl.innerHTML = '';
+      if (extraNode) extraEl.appendChild(extraNode);
+
+      const btnBox = document.getElementById('modalButtons');
+      btnBox.innerHTML = '';
+      (buttons || []).forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = b.primary ? 'btn-primary' : 'btn-secondary';
+        btn.textContent = b.text;
+        btn.disabled = !!b.disabled;
+        btn.onclick = b.onClick;
+        btnBox.appendChild(btn);
+      });
+
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    loadRecord();
+    initGame();
+  </script>
+</body>
+</html>
